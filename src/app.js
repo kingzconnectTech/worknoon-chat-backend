@@ -16,7 +16,18 @@ const app = express();
 
 // Middlewares
 app.use(cors({
-  origin: process.env.CLIENT_URL || '*',
+  origin: (origin, callback) => {
+    const allowedOrigin = process.env.CLIENT_URL;
+    if (!allowedOrigin || allowedOrigin === '*') {
+      return callback(null, true);
+    }
+    const normalizedOrigin = origin ? origin.replace(/\/$/, '') : '';
+    const normalizedAllowed = allowedOrigin.replace(/\/$/, '');
+    if (normalizedOrigin === normalizedAllowed) {
+      return callback(null, true);
+    }
+    return callback(new Error('Not allowed by CORS'));
+  },
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   credentials: true
 }));
